@@ -6,10 +6,12 @@
     <link rel="stylesheet" href = "style.css">
 </head>
 <body>
+    <h1>Upload an mp3 file above and press play below to continue, then use the volume slider to control the snowman!!</h1>
     <input type="file" id="file" accept="audio/*">
 
-    <div class="floor">
+    <div class="floor" id="floor">
         <canvas id="canvas"></canvas>
+        <div id="canvas_shading"></div>
         
 
         <div class="snowball" id="body_base">

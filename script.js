@@ -2,6 +2,7 @@ const file = document.getElementById("file"); // file uploader
 const audio = document.getElementById("audio"); // you play audio through this
 const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
 const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+const h1 = document.querySelector("h1");
 
 file.onchange = () => { // makes the function run whenever you upload a file
     if (!file.files.length) return; // only run if a file was selected
@@ -13,11 +14,10 @@ let audioCtx; // lets us interact with the browser's audio
 let analyzer; // the audio analyzer!
 let data; // frequency data
 
-console.log(document.querySelector("body").clientWidth);
-console.log(canvas.clientWidth);
-
 
 audio.onplay = () => { // upon playing the song
+    h1.style.display = "none";
+
     if (!audioCtx) { // make sure everything is only initialized once
         audioCtx = new AudioContext(); // if the browser-audio connection doesn't exist, create it!
 
@@ -27,7 +27,7 @@ audio.onplay = () => { // upon playing the song
         source.connect(analyzer); // connect analyzer to the audio 
         analyzer.connect(audioCtx.destination); // send to your speakers
 
-        analyzer.fftSize = 128; // scary fast fourier transform, the math that lets this happen
+        analyzer.fftSize = 1024; // scary fast fourier transform, the math that lets this happen
 
         data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
 
@@ -69,24 +69,30 @@ function average(lst) {
     return sum / lst.length;
 }
 
+
 function draw() { // define a function called 'draw'
     analyzer.getByteFrequencyData(data);
 
     ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
 
     const barWidth = canvas.clientWidth / data.length; // define a bar width
-    console.log(canvas.clientWidth + " / " + data.length + " =  " + barWidth)
+    const avg = average(data);
 
-    auvs["left_arm"].node.style.rotate = 210 - average(data)/255 * 120 + "deg";
-    auvs["right_arm"].node.style.rotate = -30 + average(data)/255 * 120 + "deg";
+    auvs["left_arm"].node.style.rotate = 230 - avg/255 * 250 + "deg";
+    auvs["right_arm"].node.style.rotate = -50 + avg/255 * 250 + "deg";
+
+    auvs["body_mid"].node.style.animationDuration = Math.round(1.8 * ((1-avg/300))) + "s";
+    auvs["body_mid"].node.style.animationDuration = Math.round(1.4 * ((1-avg/300))) + "s";
+    
 
     for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-        const height = data[i]/255 * canvas.clientHeight * 0.1;
+        const height = data[i]/255 * canvas.clientHeight * 0.4;
+
 
         ctx.fillRect(
-            0,
-            0,
             barWidth * i,
+            0,
+            barWidth,
             height
         ); // create one bar!
     }
