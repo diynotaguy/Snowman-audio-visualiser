@@ -86,7 +86,7 @@ function draw() { // define a function called 'draw'
     
 
     for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-        const height = data[i]/255 * canvas.clientHeight * 0.4;
+        const height = data[i]/255 * canvas.clientHeight * 0.6;
 
 
         ctx.fillRect(
