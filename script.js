@@ -40,18 +40,33 @@ audio.onplay = () => { // upon playing the song
 ctx.fillStyle = "white";
 
 let auvs = {
-    "body_base" : {node: document.querySelector("#body_base"), circle: true},
-    "body_mid" : {node: document.querySelector("#body_mid"), circle: true},
-    "body_top" : {node: document.querySelector("#body_top"), circle: true},
-    "left_arm" : {node: document.querySelector("#left_arm"), circle: false},
-    "right_arm" : {node: document.querySelector("#right_arm"), circle: false},
-    "nose" : {node: document.querySelector("#nose"), circle: false},
-    "right_eye" : {node: document.querySelector("#right_eye"), circle: true},
-    "left_eye" : {node: document.querySelector("#left_eye"), circle: true}
+    "body_base" : {node: document.querySelector("#body_base"), circle: true, shading: true},
+    "body_mid" : {node: document.querySelector("#body_mid"), circle: true, shading: true},
+    "body_top" : {node: document.querySelector("#body_top"), circle: true, shading: true},
+    "left_arm" : {node: document.querySelector("#left_arm"), circle: false, shading: false},
+    "right_arm" : {node: document.querySelector("#right_arm"), circle: false, shading: false},
+    "nose" : {node: document.querySelector("#nose"), circle: false, shading: false},
+    "right_eye" : {node: document.querySelector("#right_eye"), circle: true, shading: false},
+    "left_eye" : {node: document.querySelector("#left_eye"), circle: true, shading: false}
 }
 
-for (let auv of Object.values(auvs)) {
+for (let key of Object.keys(auvs)) {
+    const auv = auvs[key];
     if (auv.circle) auv.node.style.borderRadius = auv.node.offsetWidth/2 + "px";
+
+    if (auv.shading) {
+        let shading = document.querySelector("#" + key + "_shading");
+        shading.style.width = auv.node.clientWidth + "px";
+        shading.style.top = auv.node.style.top;
+        shading.style.left = auv.node.style.left;
+    }
+}
+
+
+function average(lst) {
+    let sum = 0;
+    for (let num of lst) sum += num;
+    return sum / lst.length;
 }
 
 function draw() { // define a function called 'draw'
@@ -61,6 +76,9 @@ function draw() { // define a function called 'draw'
 
     const barWidth = canvas.clientWidth / data.length; // define a bar width
     console.log(canvas.clientWidth + " / " + data.length + " =  " + barWidth)
+
+    auvs["left_arm"].node.style.rotate = 210 - average(data)/255 * 120 + "deg";
+    auvs["right_arm"].node.style.rotate = -30 + average(data)/255 * 120 + "deg";
 
     for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
         const height = data[i]/255 * canvas.clientHeight * 0.1;
